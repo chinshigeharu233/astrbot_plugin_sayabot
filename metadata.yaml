@@ -1,7 +1,7 @@
 name: astrbot_plugin_sayabot
-display_name: SayaBot 桥接
-desc: 在 QQ 群与纺星站点之间同步投稿、最新内容与审核通知。
-version: v0.2.0
+display_name: 小夜Saya
+desc: 只读读取纺星萌战：赛程、对阵、票数、特别赛与结果。
+version: v0.3.0
 author: chinshigeharu233
 repo: https://github.com/chinshigeharu233/astrbot_plugin_sayabot
 support_platforms:
