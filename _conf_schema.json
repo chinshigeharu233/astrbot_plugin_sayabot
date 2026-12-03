@@ -1,0 +1,114 @@
+{
+  "site_url": {
+    "description": "纺星站点地址",
+    "type": "string",
+    "default": "https://sayagal.top",
+    "hint": "例如 https://sayagal.top，不要以 / 结尾。"
+  },
+  "bot_token": {
+    "description": "Bot 桥接令牌",
+    "type": "string",
+    "default": "",
+    "secret": true,
+    "hint": "在纺星管理中心「Bot 桥接」中创建，形如 fxb_...；只显示一次。"
+  },
+  "allowed_groups": {
+    "description": "允许的 QQ 群号",
+    "type": "list",
+    "default": [],
+    "hint": "留空表示所有拉入的群都可用；建议填写具体群号。"
+  },
+  "allowed_users": {
+    "description": "允许的 QQ 号",
+    "type": "list",
+    "default": [],
+    "hint": "留空表示群内所有成员可用；填写后只允许这些 QQ 号。"
+  },
+  "allow_private": {
+    "description": "允许私聊投稿",
+    "type": "bool",
+    "default": false,
+    "hint": "默认关闭；开启后私聊也会使用同一个 Bot 令牌投稿。"
+  },
+  "default_category": {
+    "description": "Blog 默认分区",
+    "type": "string",
+    "default": "chat",
+    "options": ["chat", "review", "pilgrimage", "shop", "life", "guide"],
+    "labels": ["杂谈", "评鉴", "圣地巡礼", "探店", "生活", "攻略"]
+  },
+  "default_group": {
+    "description": "照片默认分组",
+    "type": "string",
+    "default": "other",
+    "options": ["pilgrimage", "karaoke", "goods", "scenery", "food", "other"],
+    "labels": ["圣地巡礼", "卡拉OK", "gal谷店", "风景", "美食", "其他分享"]
+  },
+  "enable_feed": {
+    "description": "自动推送纺星新公开内容",
+    "type": "bool",
+    "default": false
+  },
+  "feed_targets": {
+    "description": "内容推送目标会话",
+    "type": "list",
+    "default": [],
+    "_special": "umo",
+    "hint": "从 AstrBot 会话中选择要接收新公开内容的群/私聊。"
+  },
+  "feed_interval": {
+    "description": "内容拉取间隔（秒）",
+    "type": "int",
+    "default": 300,
+    "slider": { "min": 60, "max": 3600, "step": 30 }
+  },
+  "enable_notifications": {
+    "description": "自动推送纺星通知",
+    "type": "bool",
+    "default": false
+  },
+  "notification_targets": {
+    "description": "通知推送目标会话",
+    "type": "list",
+    "default": [],
+    "_special": "umo",
+    "hint": "通常选管理员群或审核群。"
+  },
+  "notification_interval": {
+    "description": "通知拉取间隔（秒）",
+    "type": "int",
+    "default": 120,
+    "slider": { "min": 60, "max": 3600, "step": 30 }
+  },
+  "enable_review_notify": {
+    "description": "审核消息私发管理员",
+    "type": "bool",
+    "default": true,
+    "hint": "有新的待审内容时，私聊已绑定 QQ 的管理员；管理员可用 /fx reviews 查看、/fx approve 或 /fx reject 处理。"
+  },
+  "review_admin_qqs": {
+    "description": "额外接收审核消息的 QQ 号",
+    "type": "list",
+    "default": [],
+    "hint": "可留空。系统也会使用管理员已有的机器人绑定记录。"
+  },
+  "review_interval": {
+    "description": "待审核拉取间隔（秒）",
+    "type": "int",
+    "default": 60,
+    "slider": { "min": 30, "max": 600, "step": 15 }
+  },
+  "request_timeout": {
+    "description": "请求超时（秒）",
+    "type": "int",
+    "default": 20,
+    "slider": { "min": 5, "max": 60, "step": 5 }
+  },
+  "max_image_mb": {
+    "description": "图片最大体积（MB）",
+    "type": "int",
+    "default": 2,
+    "slider": { "min": 1, "max": 5, "step": 1 },
+    "hint": "超过时插件会自动压缩为 WebP；纺星接口上限约 2 MB。"
+  }
+}
