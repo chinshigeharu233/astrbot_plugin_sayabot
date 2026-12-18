@@ -24,7 +24,7 @@ from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.star import Context, Star
 
 PLUGIN_NAME = "astrbot_plugin_sayabot"
-PLUGIN_VERSION = "v0.3.0"
+PLUGIN_VERSION = "v0.4.0"
 USER_AGENT = f"{PLUGIN_NAME}/{PLUGIN_VERSION} (+https://sayagal.top)"
 try:
     TZ = ZoneInfo("Asia/Shanghai")
@@ -87,6 +87,7 @@ HELP = """【小夜Saya · 萌战只读助手】
 /saya 特别赛     特别赛事与票数
 /saya 查 <名字>  搜索角色
 /saya 帮助       本说明
+/年报            发送年度小结分享图
 """
 
 
@@ -161,6 +162,11 @@ class SayaPlugin(Star):
         except (TypeError, ValueError):
             return 12.0
 
+    @property
+    def annual_year(self) -> str:
+        year = _as_str(self._conf("annual_year", 2026))
+        return year if re.fullmatch(r"20\d{2}", year) else "2026"
+
     # ------------------------------------------------------------ data
     async def _battle(self) -> dict[str, Any]:
         cache_seconds = self.cache_seconds
@@ -178,7 +184,43 @@ class SayaPlugin(Star):
         self._cache = (time.monotonic(), payload)
         return payload
 
+    async def _annual_share(self, year: Optional[str] = None) -> str:
+        year = year or self.annual_year
+        async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=True) as client:
+            response = await client.get(
+                f"{self.site_url}/api/annual/{year}/share",
+                headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+            )
+            response.raise_for_status()
+            payload = response.json()
+        if not isinstance(payload, dict) or not payload.get("url"):
+            raise ValueError("年度分享图接口返回格式不正确")
+        url = str(payload["url"]).strip()
+        if url.startswith("/"):
+            url = f"{self.site_url}{url}"
+        version = payload.get("updatedAt") or payload.get("version")
+        if version:
+            url += f"{'&' if '?' in url else '?'}v={httpx.QueryParams({'v': str(version)})['v']}"
+        return url
+
     # ------------------------------------------------------------ command
+    @filter.command("年报")
+    async def annual_report(self, event: AstrMessageEvent):
+        raw = self._strip_annual_command(event.message_str or "")
+        year = raw.strip() if re.fullmatch(r"20\d{2}", raw.strip()) else None
+        try:
+            url = await self._annual_share(year)
+            if not hasattr(event, "image_result"):
+                yield event.plain_result("当前 AstrBot 版本不支持发送图片，请升级后再使用 /年报。")
+                return
+            yield event.image_result(url)
+        except httpx.HTTPError as exc:
+            logger.warning("小夜Saya：年度分享图请求失败：%s", exc)
+            yield event.plain_result("暂时读不到年度分享图：站点接口请求失败。")
+        except Exception as exc:
+            logger.warning("小夜Saya：年报命令失败：%s", exc)
+            yield event.plain_result("读取年度分享图失败，请稍后再试。")
+
     @filter.command("saya")
     async def saya(self, event: AstrMessageEvent):
         raw = self._strip_command(event.message_str or "")
@@ -199,6 +241,11 @@ class SayaPlugin(Star):
             if match:
                 return text[match.end() :].strip()
         return text
+
+    def _strip_annual_command(self, text: str) -> str:
+        text = text.strip()
+        match = re.match(r"^[/!！]?年报(?:\s+|$)", text)
+        return text[match.end() :].strip() if match else text
 
     def _dispatch(self, data: dict[str, Any], raw: str) -> str:
         text = raw.strip()

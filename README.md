@@ -1,6 +1,6 @@
 # 小夜Saya
 
-纺星萌战的只读 AstrBot 插件。命令 `/saya`，读取公开的 `https://sayagal.top/api/battle`，展示赛程、对阵、票数、特别赛和结果。
+纺星萌战的只读 AstrBot 插件。命令 `/saya`，读取公开的 `https://sayagal.top/api/battle`，展示赛程、对阵、票数、特别赛和结果；命令 `/年报` 发送公开年度小结分享图。
 
 - **只读**：不投票、不投稿、不审核，不写入纺星。
 - **不需要令牌**：不涉及 QQ 绑定，不保存用户身份、IP 或邮箱。
@@ -32,6 +32,8 @@ pip install -r requirements.txt
 | `/saya 特别赛` | 特别赛事状态与票数榜 |
 | `/saya 查 <名字>` | 搜索提名/对阵中的角色 |
 | `/saya 帮助` | 命令说明 |
+| `/年报` | 发送公开年度小结分享图 |
+| `/年报 2026` | 指定年份的公开年度小结分享图 |
 
 示例：
 
@@ -47,6 +49,7 @@ pip install -r requirements.txt
 - `site_url`：纺星站点地址，默认 `https://sayagal.top`。
 - `request_timeout`：请求超时秒数，默认 15。
 - `cache_seconds`：萌战数据缓存秒数，默认 12；设为 0 关闭。
+- `annual_year`：年度分享图默认年份，默认 `2026`。
 
 ## 说明
 
